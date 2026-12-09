@@ -62,9 +62,6 @@
     "README.md",
     "LICENSE"
   ],
-  "workspaces": [
-    "examples/*"
-  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
@@ -73,7 +70,8 @@
     "lint": "eslint .",
     "e2e": "node scripts/e2e.mjs",
     "changeset": "changeset",
-    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build",
+    "example": "tsx examples/hono-mcp/src/server.ts"
   },
   "dependencies": {
     "jose": "^6.3.1"
@@ -88,6 +86,7 @@
     "express": "^5.3.0",
     "hono": "^5.0.0",
     "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
