@@ -1,0 +1,36 @@
+# Piece 10: attest a release artifact, then verify it the way a deploy would.
+# Manual only: attestation writes a public Sigstore entry that names this repository, so it never
+# runs on push or pull_request. EDIT the build step and artifact name for your project, then run it
+# from the Actions tab. Only this job holds id-token and attestations write.
+name: provenance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci && npm run build
+      # Pack the built package into ONE file (the gate verifies one file).
+      - run: npm pack --pack-destination . && mv oauth-wag-*.tgz release.tgz
+      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@b43f2d1ddfe1bf6ba12c9e2091fd92be389fe7ef # v0.9.1
+        with:
+          artifact: release.tgz
+          mode: attest
+      # What a deploy job would run: block unless this workflow signed this exact file.
+      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@b43f2d1ddfe1bf6ba12c9e2091fd92be389fe7ef # v0.9.1
+        with:
+          artifact: release.tgz
+          mode: verify
+          signer-workflow: frankTurtle/oauth-wag/.github/workflows/provenance.yml
