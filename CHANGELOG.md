@@ -1,0 +1,12 @@
+# oauth-wag
+
+## 0.1.0
+
+Initial release. Implements `draft-carleton-workload-authz-grant-02` (individual draft; will change).
+
+- `createWagVerifier`, `verifier.verifyWag`, `verifier.handleTokenRequest` (Web `Request` in, `Response` out).
+- All eleven verification checks, typed internal error codes, OAuth error responses naming who must act.
+- Key discovery and caching, memory replay store, `wagMetadata`.
+- Adapters: `oauth-wag/hono`, `oauth-wag/express`.
+- `oauth-wag/testing` (`createTestIssuer`, `runChecks`) and the `oauth-wag` CLI (`issuer`, `mint`, `check`).
+- `examples/hono-mcp`.
