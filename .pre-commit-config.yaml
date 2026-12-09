@@ -1,0 +1,12 @@
+# Install once: pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type commit-msg
+# Piece 04, layer 1: gitleaks blocks a commit that contains a secret, before the commit exists.
+# gitleaks must be installed locally (brew install gitleaks). For the audited variant, see
+# pieces/04-secrets-guard/templates/pre-commit-config.yaml in the rollcage repo.
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        language: system
+        pass_filenames: false
