@@ -1,5 +1,6 @@
 import { DEFAULTS, WAG_GRANT_TYPE } from './constants.js';
 import { WagError } from './errors.js';
+import type { WagErrorCode } from './errors.js';
 import type { TokenResponseBody, VerifyContext, WagVerifier, WagVerifierConfig, VerifiedWag } from './types.js';
 import { createVerifyFn, resolveConfig, splitScope } from './verify.js';
 
@@ -51,9 +52,9 @@ export function createWagVerifier(config: WagVerifierConfig): WagVerifier {
     return new URLSearchParams(body);
   }
 
-  function single(form: URLSearchParams, name: string): string | undefined {
+  function single(form: URLSearchParams, name: string, code: WagErrorCode = 'WAG_REQUEST_INVALID'): string | undefined {
     const all = form.getAll(name);
-    if (all.length > 1) throw new WagError(name === 'resource' ? 'WAG_RESOURCE_INVALID' : 'WAG_REQUEST_INVALID', `duplicate ${name}`);
+    if (all.length > 1) throw new WagError(code, `duplicate ${name}`);
     return all[0];
   }
 
@@ -64,7 +65,7 @@ export function createWagVerifier(config: WagVerifierConfig): WagVerifier {
       const assertion = single(form, 'assertion');
       if (!assertion) throw new WagError('WAG_REQUEST_INVALID', 'assertion missing');
       const ctx: VerifyContext = {};
-      const resource = single(form, 'resource');
+      const resource = single(form, 'resource', 'WAG_RESOURCE_INVALID');
       const scope = single(form, 'scope');
       if (resource !== undefined) ctx.resource = resource;
       if (scope !== undefined) ctx.scope = scope;
@@ -82,11 +83,3 @@ export function createWagVerifier(config: WagVerifierConfig): WagVerifier {
 
   return { config, verifyWag: verify, handleTokenRequest };
 }
-
-/** Functional form of `verifier.verifyWag`. */
-export const verifyWag = (v: WagVerifier, assertion: string, ctx?: VerifyContext): Promise<VerifiedWag> =>
-  v.verifyWag(assertion, ctx);
-
-/** Functional form of `verifier.handleTokenRequest`. */
-export const handleTokenRequest = (v: WagVerifier, request: Request): Promise<Response> =>
-  v.handleTokenRequest(request);

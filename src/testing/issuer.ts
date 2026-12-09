@@ -1,4 +1,4 @@
-import { CompactSign, SignJWT, exportJWK, generateKeyPair, importJWK } from 'jose';
+import { CompactSign, SignJWT, base64url, exportJWK, generateKeyPair, importJWK } from 'jose';
 import type { JWK, JSONWebKeySet } from 'jose';
 import { WAG_JWT_TYP } from '../constants.js';
 import type { WagRegistration } from '../types.js';
@@ -62,7 +62,7 @@ export interface TestIssuer {
   listen(port: number): Promise<{ url: string; close(): Promise<void> }>;
 }
 
-const b64u = (s: string | Uint8Array): string => Buffer.from(s).toString('base64url');
+const b64u = (s: string): string => base64url.encode(s);
 
 export async function createTestIssuer(options: TestIssuerOptions = {}): Promise<TestIssuer> {
   const issuer = (options.issuer ?? 'http://localhost:4455').replace(/\/$/, '');
@@ -119,10 +119,15 @@ export async function createTestIssuer(options: TestIssuerOptions = {}): Promise
       const origin = new URL(issuer).origin;
       const server = createServer((req, res) => {
         // Documents advertise the configured issuer URL regardless of the Host header.
-        void issuerObj.handler(new Request(new URL(req.url ?? '/', origin))).then(async (r) => {
-          res.writeHead(r.status, Object.fromEntries(r.headers));
-          res.end(await r.text());
-        });
+        issuerObj
+          .handler(new Request(new URL(req.url ?? '/', origin)))
+          .then(async (r) => {
+            res.writeHead(r.status, Object.fromEntries(r.headers));
+            res.end(await r.text());
+          })
+          .catch(() => {
+            res.writeHead(500).end();
+          });
       });
       await new Promise<void>((ok, bad) => server.once('error', bad).listen(port, '127.0.0.1', ok));
       return {

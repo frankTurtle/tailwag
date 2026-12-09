@@ -1,4 +1,4 @@
-export { createWagVerifier, verifyWag, handleTokenRequest } from './verifier.js';
+export { createWagVerifier } from './verifier.js';
 export { wagMetadata } from './metadata.js';
 export { MemoryReplayStore } from './replay.js';
 export { WagError } from './errors.js';

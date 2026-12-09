@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createWagVerifier, handleTokenRequest, verifyWag, wagMetadata } from '../src/index.js';
+import { createWagVerifier, wagMetadata } from '../src/index.js';
 import { WAG_DRAFT, WAG_GRANT_PROFILE, WAG_GRANT_TYPE, WAG_JWT_TYP, WAG_TOKEN_TYPE } from '../src/index.js';
 import { WagError } from '../src/index.js';
 import { AS, RESOURCE, harness } from './helpers.js';
@@ -83,12 +83,6 @@ describe('token response', () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
-  it('works through the functional API', async () => {
-    const h = await harness();
-    await expect(verifyWag(h.verifier, await h.mint(), { resource: RESOURCE })).resolves.toBeDefined();
-    const res = await handleTokenRequest(h.verifier, form({ grant_type: WAG_GRANT_TYPE, assertion: await h.mint(), resource: RESOURCE }));
-    expect(res.status).toBe(200);
-  });
 });
 
 describe('error responses', () => {

@@ -19,6 +19,7 @@ const SCOPE_TOKEN = /^[\x21\x23-\x5b\x5d-\x7e]+$/;
 
 export interface ResolvedConfig {
   issuer: string;
+  local: boolean;
   typs: string[];
   algs: string[];
   skew: number;
@@ -56,6 +57,7 @@ export function resolveConfig(config: WagVerifierConfig): ResolvedConfig {
   }
   return {
     issuer: config.issuer,
+    local,
     typs,
     algs,
     skew,
@@ -88,28 +90,27 @@ function decision(d: PolicyDecision): boolean {
 }
 
 export function createVerifyFn(config: WagVerifierConfig, rc: ResolvedConfig) {
-  const local = config.insecureAllowLocalhostHttp === true;
   const replay = config.replayStore ?? new MemoryReplayStore({ now: rc.now });
   const keys = new KeyResolver({
     fetch: config.fetch ?? globalThis.fetch.bind(globalThis),
     ttlMs: (config.keyCache?.ttlSeconds ?? DEFAULTS.keyCacheTtlSeconds) * 1000,
     minRefreshMs: (config.keyCache?.minRefreshIntervalSeconds ?? DEFAULTS.keyMinRefreshIntervalSeconds) * 1000,
     timeoutMs: config.keyCache?.fetchTimeoutMs ?? DEFAULTS.keyFetchTimeoutMs,
-    allowLocalhostHttp: local,
+    allowLocalhostHttp: rc.local,
   });
 
   const lookup = async (iss: string): Promise<WagRegistration[]> => {
-    const list = typeof config.registrations === 'function' ? await config.registrations(iss) : config.registrations;
-    for (const r of list) if (r.issuer === iss) validateRegistration(r, config, local);
+    if (typeof config.registrations !== 'function') return config.registrations; // validated at construction
+    const list = await config.registrations(iss);
+    for (const r of list) if (r.issuer === iss) validateRegistration(r, config, rc.local);
     return list;
   };
 
-  return async function verifyWag(assertion: string, ctx: VerifyContext = {}): Promise<VerifiedWag> {
+  async function run(assertion: string, ctx: VerifyContext, info: WagErrorContext): Promise<VerifiedWag> {
     const nowMs = ctx.now ?? rc.now();
     const now = nowMs / 1000;
-    const info: WagErrorContext = {};
     const fail = (code: WagErrorCode, detail?: string): never => {
-      throw new WagError(code, detail, { ...info });
+      throw new WagError(code, detail, info);
     };
 
     // Decode without trusting anything: only typ, iss and the tenant claim are used before the signature check.
@@ -131,7 +132,7 @@ export function createVerifyFn(config: WagVerifierConfig, rc: ResolvedConfig) {
       return fail('WAG_TYP_INVALID', `typ ${String(header.typ)}`);
     }
     const iss = unverified.iss;
-    if (typeof iss !== 'string' || !isAllowedUrl(iss, local)) return fail('WAG_CLAIM_INVALID', 'iss');
+    if (typeof iss !== 'string' || !isAllowedUrl(iss, rc.local)) return fail('WAG_CLAIM_INVALID', 'iss');
     info.iss = iss;
 
     // 2. exactly one registration
@@ -151,10 +152,7 @@ export function createVerifyFn(config: WagVerifierConfig, rc: ResolvedConfig) {
       return fail('WAG_ALG_NOT_ALLOWED', `alg ${String(alg)}`);
     }
     if (typeof header.kid !== 'string' || header.kid.length === 0) return fail('WAG_KID_MISSING');
-    const jwk = await keys.getKey(registration, header.kid, nowMs).catch((e: unknown) => {
-      if (e instanceof WagError) throw new WagError(e.code, e.detail, { ...info });
-      throw e;
-    });
+    const jwk = await keys.getKey(registration, header.kid, nowMs);
     if (jwk.alg !== undefined && jwk.alg !== alg) return fail('WAG_ALG_MISMATCH', `key alg ${jwk.alg}, header ${alg}`);
     if (jwk.use !== undefined && jwk.use !== 'sig') return fail('WAG_SIGNATURE_INVALID', 'key use is not sig');
     if (jwk.kty === 'oct') return fail('WAG_SIGNATURE_INVALID', 'symmetric key');
@@ -263,6 +261,19 @@ export function createVerifyFn(config: WagVerifierConfig, rc: ResolvedConfig) {
       claims: Object.freeze(safeClaims),
       display: typeof nickname === 'string' ? { nickname: nickname.slice(0, 64) } : {},
     };
+  }
+
+  return async function verifyWag(assertion: string, ctx: VerifyContext = {}): Promise<VerifiedWag> {
+    const info: WagErrorContext = {};
+    try {
+      return await run(assertion, ctx, info);
+    } catch (err) {
+      // Whatever threw (a check or a user callback), logs get the facts known so far.
+      if (err instanceof WagError && Object.keys(err.context).length === 0) {
+        throw new WagError(err.code, err.detail, { ...info });
+      }
+      throw err;
+    }
   };
 }
 

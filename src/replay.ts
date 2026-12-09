@@ -8,6 +8,7 @@ export class MemoryReplayStore implements ReplayStore {
   private readonly seen = new Map<string, number>();
   private readonly now: () => number;
   private readonly maxEntries: number;
+  private lastSweep = 0;
 
   constructor(opts: { now?: () => number; maxEntries?: number } = {}) {
     this.now = opts.now ?? Date.now;
@@ -18,7 +19,7 @@ export class MemoryReplayStore implements ReplayStore {
     const now = this.now();
     const expiry = this.seen.get(key);
     if (expiry !== undefined && expiry > now) return false;
-    if (this.seen.size >= this.maxEntries) this.sweep(now);
+    if (this.seen.size >= this.maxEntries && now - this.lastSweep >= 1000) this.sweep(now);
     if (this.seen.size >= this.maxEntries) {
       // Still full of live entries: drop the oldest insertion rather than grow without bound.
       const oldest = this.seen.keys().next().value;
@@ -33,6 +34,7 @@ export class MemoryReplayStore implements ReplayStore {
   }
 
   private sweep(now: number): void {
+    this.lastSweep = now;
     for (const [k, exp] of this.seen) if (exp <= now) this.seen.delete(k);
   }
 }

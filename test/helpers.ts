@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { createWagVerifier } from '../src/index.js';
+import { createWagVerifier, WAG_GRANT_TYPE } from '../src/index.js';
 import type { WagRegistration, WagVerifierConfig } from '../src/index.js';
 import { createTestIssuer } from '../src/testing/index.js';
 import type { MintOptions, TestIssuer } from '../src/testing/index.js';
@@ -44,7 +44,7 @@ export async function harness(
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
-          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          grant_type: WAG_GRANT_TYPE,
           assertion,
           resource: RESOURCE,
           ...extra,
