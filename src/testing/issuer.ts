@@ -34,6 +34,20 @@ export interface MintOptions {
   badSignature?: boolean;
 }
 
+/** Deliberately broken grant variants: CLI flag (kebab-case) to `MintOptions` key. */
+export const BREAKAGES = {
+  expired: 'expired',
+  'bad-typ': 'badTyp',
+  hs256: 'hs256',
+  'alg-none': 'algNone',
+  'nbf-future': 'nbfFuture',
+  'long-lived': 'longLived',
+  'jwk-inject': 'jwkInject',
+  'jku-inject': 'jkuInject',
+  'unknown-kid': 'unknownKid',
+  'bad-signature': 'badSignature',
+} as const satisfies Record<string, keyof MintOptions>;
+
 export interface TestIssuerOptions {
   /** Issuer URL. Default `http://localhost:4455`. */
   issuer?: string;
