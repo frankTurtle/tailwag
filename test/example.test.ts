@@ -10,9 +10,9 @@ async function setup() {
   const app = await createApp({ origin: ORIGIN, trustedIssuers: [{ id: 't', issuer: issuer.issuer }], allowLocalhostHttp: true, fetch: issuer.fetch });
   const appFetch = ((input: RequestInfo | URL, init?: RequestInit) => Promise.resolve(app.request(new Request(input, init)))) as typeof fetch;
   const token = (assertion: string, resource = `${ORIGIN}/mcp`): Promise<Response> =>
-    app.request('/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: WAG_GRANT_TYPE, assertion, resource }) });
+    Promise.resolve(app.request('/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: WAG_GRANT_TYPE, assertion, resource }) }));
   const rpc = (accessToken: string | undefined, body: unknown): Promise<Response> =>
-    app.request('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}) }, body: JSON.stringify(body) });
+    Promise.resolve(app.request('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}) }, body: JSON.stringify(body) }));
   return { issuer, app, appFetch, token, rpc };
 }
 

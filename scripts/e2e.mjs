@@ -2,6 +2,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { WAG_GRANT_TYPE } from '../dist/index.js';
+import { BREAKAGES } from '../dist/testing.js';
 import { join } from 'node:path';
 
 const cli = new URL('../dist/cli.js', import.meta.url).pathname;
@@ -26,7 +28,7 @@ const waitFor = async (url) => {
   throw new Error(`timeout waiting for ${url}`);
 };
 const post = async (assertion, resource = `${AS}/mcp`) =>
-  fetch(`${AS}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion, resource }) });
+  fetch(`${AS}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: WAG_GRANT_TYPE, assertion, resource }) });
 
 let failed = false;
 const expect = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${extra}`); if (!ok) failed = true; };
@@ -34,7 +36,7 @@ const expect = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 try {
   start(process.execPath, [cli, 'issuer', '--port', String(ISSUER_PORT), '--key-file', keyFile]);
   await waitFor(`http://localhost:${ISSUER_PORT}/.well-known/openid-configuration`);
-  start('npx', ['tsx', 'examples/hono-mcp/src/server.ts'], { PORT: String(AS_PORT) });
+  start(process.execPath, ['--import', 'tsx', 'examples/hono-mcp/src/server.ts'], { PORT: String(AS_PORT) });
   await waitFor(`${AS}/.well-known/oauth-authorization-server`);
 
   const good = run(['mint', '--aud', AS, '--scope', 'tickets:read']).stdout.trim();
@@ -44,7 +46,7 @@ try {
   const mcp = await fetch(`${AS}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${body.access_token}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'whoami' } }) });
   expect('MCP accepts the issued token', mcp.status === 200);
 
-  for (const flag of ['--expired', '--bad-typ', '--hs256', '--alg-none', '--nbf-future', '--long-lived', '--jwk-inject', '--jku-inject', '--unknown-kid', '--bad-signature']) {
+  for (const flag of Object.keys(BREAKAGES).map((f) => `--${f}`)) {
     const r = await post(run(['mint', '--aud', AS, flag]).stdout.trim());
     expect(`rejects ${flag}`, r.status === 400 && (await r.json()).error === 'invalid_grant');
   }

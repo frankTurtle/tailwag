@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { SignJWT, exportJWK, generateKeyPair, jwtVerify } from 'jose';
+import { SignJWT, generateKeyPair, jwtVerify } from 'jose';
 import { createWagVerifier, wagMetadata } from 'oauth-wag';
 import type { WagVerifierConfig } from 'oauth-wag';
 import { wagTokenEndpoint } from 'oauth-wag/hono';
@@ -22,7 +22,6 @@ export async function createApp(opts: AppOptions): Promise<Hono> {
   const resource = `${issuer}/mcp`;
   // Key that signs the access tokens this AS mints. The MCP server below verifies with its public half.
   const { privateKey, publicKey } = await generateKeyPair('ES256');
-  const publicJwk = { ...(await exportJWK(publicKey)), alg: 'ES256', kid: 'example-at-1' };
 
   const config: WagVerifierConfig = {
     issuer,
@@ -74,7 +73,7 @@ export async function createApp(opts: AppOptions): Promise<Hono> {
     if (!bearer) return unauthorized(c);
     let claims;
     try {
-      ({ payload: claims } = await jwtVerify(bearer, async () => (await import('jose')).importJWK(publicJwk, 'ES256'), {
+      ({ payload: claims } = await jwtVerify(bearer, publicKey, {
         issuer,
         audience: resource, // a token minted for another resource is refused here
         algorithms: ['ES256'],

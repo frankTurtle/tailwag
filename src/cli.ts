@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { JWK } from 'jose';
 import { runChecks } from './testing/check.js';
-import { createTestIssuer } from './testing/issuer.js';
+import { BREAKAGES, createTestIssuer } from './testing/issuer.js';
 import type { MintOptions, TestIssuer } from './testing/issuer.js';
 
 const USAGE = `oauth-wag: local WAG test issuer and conformance tools
@@ -11,8 +11,7 @@ const USAGE = `oauth-wag: local WAG test issuer and conformance tools
   oauth-wag issuer [--port 4455] [--key-file .oauth-wag/issuer.jwk.json]
       Serve /.well-known/openid-configuration and /jwks.json for a generated ES256 key.
   oauth-wag mint --aud <as-issuer> [--sub <agent>] [--scope "a b"] [--resource-free flags]
-      Print a grant. Broken variants: --expired --bad-typ --hs256 --alg-none --nbf-future
-      --long-lived --jwk-inject --jku-inject --unknown-kid --bad-signature
+      Print a grant. Broken variants: ${Object.keys(BREAKAGES).map((f) => `--${f}`).join(' ')}
       Fixed jti for replay tests: --jti <id> (or --replay, which uses a fixed jti you can submit twice).
   oauth-wag check <token-endpoint> --resource <url> [--aud <as-issuer>] [--scope s]
       [--forbidden-scope s] [--forbidden-resource url] [--json]
@@ -89,16 +88,7 @@ async function main(argv: string[]): Promise<number> {
         workspace: { type: 'string' },
         'aud-tenant': { type: 'string' },
         lifetime: { type: 'string' },
-        expired: { type: 'boolean' },
-        'bad-typ': { type: 'boolean' },
-        hs256: { type: 'boolean' },
-        'alg-none': { type: 'boolean' },
-        'nbf-future': { type: 'boolean' },
-        'long-lived': { type: 'boolean' },
-        'jwk-inject': { type: 'boolean' },
-        'jku-inject': { type: 'boolean' },
-        'unknown-kid': { type: 'boolean' },
-        'bad-signature': { type: 'boolean' },
+        ...Object.fromEntries(Object.keys(BREAKAGES).map((flag) => [flag, { type: 'boolean' as const }])),
         replay: { type: 'boolean' },
       },
     });
@@ -113,16 +103,7 @@ async function main(argv: string[]): Promise<number> {
       ...(values.workspace ? { workspace: values.workspace } : {}),
       ...(values['aud-tenant'] ? { audTenant: values['aud-tenant'] } : {}),
       ...(values.lifetime ? { lifetimeSeconds: Number(values.lifetime) } : {}),
-      expired: values.expired,
-      badTyp: values['bad-typ'],
-      hs256: values.hs256,
-      algNone: values['alg-none'],
-      nbfFuture: values['nbf-future'],
-      longLived: values['long-lived'],
-      jwkInject: values['jwk-inject'],
-      jkuInject: values['jku-inject'],
-      unknownKid: values['unknown-kid'],
-      badSignature: values['bad-signature'],
+      ...Object.fromEntries(Object.entries(BREAKAGES).map(([flag, key]) => [key, values[flag as keyof typeof values] === true])),
     };
     process.stdout.write(`${await issuer.mint(opts)}\n`);
     return 0;
