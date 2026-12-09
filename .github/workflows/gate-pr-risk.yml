@@ -1,0 +1,34 @@
+# Piece 01: score the pull request and post one comment.
+# The caller job must grant pull-requests write access. Uses the pull_request trigger, so fork code
+# never runs with a write token.
+name: gate-pr-risk
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path to the risk-gate config.
+        type: string
+        default: risk-gate.yml
+      mode:
+        description: 'Override the config mode: enforce or observe. Empty uses the config value.'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: frankTurtle/rollcage/pieces/01-pr-risk-gate@b43f2d1ddfe1bf6ba12c9e2091fd92be389fe7ef # v0.9.1
+        with:
+          config: ${{ inputs.config }}
+          mode: ${{ inputs.mode }}

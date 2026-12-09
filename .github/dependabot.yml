@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Keeps the commit SHAs in .github/workflows current, including the rollcage pins.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
