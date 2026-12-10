@@ -4,10 +4,20 @@
 RFC 7523 JWT bearer assertions from AI agent platforms and workload identity providers, then issues audience-restricted
 access tokens for your MCP servers. Includes a local test issuer and a conformance checker for any authorization server.
 
-[![ci](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml/badge.svg)](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/tailwag)](https://www.npmjs.com/package/tailwag)
+[![npm downloads](https://img.shields.io/npm/dm/tailwag)](https://www.npmjs.com/package/tailwag)
+[![types](https://img.shields.io/npm/types/tailwag)](https://www.npmjs.com/package/tailwag)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![ci](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml/badge.svg)](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/frankTurtle/tailwag/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/frankTurtle/tailwag/actions/workflows/github-code-scanning/codeql)
+[![rollcage](https://github.com/frankTurtle/tailwag/actions/workflows/rollcage.yml/badge.svg)](https://github.com/frankTurtle/tailwag/actions/workflows/rollcage.yml)
+[![coverage: at least 95% of core lines](https://img.shields.io/badge/core%20coverage-%E2%89%A595%25-brightgreen)](vitest.config.ts)
 ![node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
 ![runtime: Node, Bun, Deno, Workers](https://img.shields.io/badge/runtime-Node%20%7C%20Bun%20%7C%20Deno%20%7C%20Workers-informational)
+![ESM and CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-informational)
+[![one runtime dependency: jose](https://img.shields.io/badge/dependencies-1%20(jose)-blue)](package.json)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196.svg)](https://www.conventionalcommits.org)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 **Contents:** [Quickstart](#30-second-quickstart) · [Try it locally](#try-it-locally) · [What each check prevents](#what-each-check-prevents) ·
 [Conformance action](#conformance-check-in-ci) · [FAQ](#faq) · [Contributing](CONTRIBUTING.md)
