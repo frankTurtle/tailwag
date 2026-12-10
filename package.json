@@ -1,6 +1,6 @@
 {
   "name": "tailwag",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OAuth 2.0 authorization server toolkit for Workload Authorization Grants (WAG, RFC 7523 JWT bearer): verify AI agent and workload identity tokens, issue MCP access tokens. TypeScript, runtime-agnostic, with a local test issuer and conformance CLI.",
   "keywords": [
     "oauth",
