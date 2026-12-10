@@ -1,7 +1,38 @@
 {
   "name": "oauth-wag",
   "version": "0.1.0",
-  "description": "Authorization-server side of the Workload Authorization Grant (WAG), an RFC 7523 JWT bearer profile, plus a local test issuer and conformance checker.",
+  "description": "OAuth 2.0 authorization server toolkit for Workload Authorization Grants (WAG, RFC 7523 JWT bearer): verify AI agent and workload identity tokens, issue MCP access tokens. TypeScript, runtime-agnostic, with a local test issuer and conformance CLI.",
+  "keywords": [
+    "oauth",
+    "oauth2",
+    "authorization-server",
+    "workload-authorization-grant",
+    "wag",
+    "jwt-bearer",
+    "rfc7523",
+    "rfc8707",
+    "workload-identity",
+    "agent-identity",
+    "ai-agents",
+    "mcp",
+    "model-context-protocol",
+    "jwt",
+    "jose",
+    "token-exchange",
+    "wimse",
+    "typescript",
+    "hono",
+    "express",
+    "conformance"
+  ],
+  "homepage": "https://github.com/frankTurtle/oauth-wag#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frankTurtle/oauth-wag.git"
+  },
+  "bugs": {
+    "url": "https://github.com/frankTurtle/oauth-wag/issues"
+  },
   "license": "MIT",
   "type": "module",
   "engines": {

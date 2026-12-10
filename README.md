@@ -1,6 +1,16 @@
 # oauth-wag
 
-Authorization-server side of the **Workload Authorization Grant (WAG)**, plus a local test issuer and a conformance checker.
+**Accept Workload Authorization Grants (WAG) in your OAuth 2.0 authorization server.** A TypeScript library that verifies
+RFC 7523 JWT bearer assertions from AI agent platforms and workload identity providers, then issues audience-restricted
+access tokens for your MCP servers. Includes a local test issuer and a conformance checker for any authorization server.
+
+[![ci](https://github.com/frankTurtle/oauth-wag/actions/workflows/ci.yml/badge.svg)](https://github.com/frankTurtle/oauth-wag/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
+![runtime: Node, Bun, Deno, Workers](https://img.shields.io/badge/runtime-Node%20%7C%20Bun%20%7C%20Deno%20%7C%20Workers-informational)
+
+**Contents:** [Quickstart](#30-second-quickstart) · [Try it locally](#try-it-locally) · [What each check prevents](#what-each-check-prevents) ·
+[Conformance action](#conformance-check-in-ci) · [FAQ](#faq) · [Contributing](CONTRIBUTING.md)
 
 > **Status: individual draft, beta, will change.** WAG is not an IETF standard. This package implements
 > [`draft-carleton-workload-authz-grant-02`](https://datatracker.ietf.org/doc/html/draft-carleton-workload-authz-grant)
@@ -90,6 +100,24 @@ problems, "platform" for bad assertions). The typed internal code (`WAG_REPLAY`,
 only to your `onReject` callback for logging. Every trust failure produces the same response text, so a caller cannot tell
 which registrations exist. Access tokens are never accompanied by a `refresh_token`.
 
+## Conformance check in CI
+
+If you run an authorization server that should accept WAGs, the `oauth-wag check` suite tests it against every rule in the table
+above (plus the attacks: `alg: none`, HS256 key confusion, `jwk`/`jku` header injection, replay and more). In GitHub Actions,
+start your server in the job and add:
+
+```yaml
+- uses: frankTurtle/oauth-wag@v0.1.0   # pin a commit SHA in production
+  with:
+    token-endpoint: http://localhost:8787/token
+    resource: http://localhost:8787/mcp
+    scope: tickets:read
+    forbidden-scope: admin
+```
+
+The action starts the local test issuer on the runner; your server must trust it (development only, see `insecureAllowLocalhostHttp`).
+It runs the published `oauth-wag` package, so it works once that is on npm.
+
 ## Replay store for several instances
 
 `MemoryReplayStore` is the default and is correct for one process. For several instances share a store.
@@ -114,6 +142,24 @@ createWagVerifier({ /* ... */ replayStore });
 - `acceptTokenEndpointAudience`: opt in to also accepting the token endpoint URL as `aud`.
 - `useScopeClaim`: treat the grant's `scope` claim as an extra ceiling (default off).
 - Registrations can be a static array or a lookup `(iss) => registrations[]`.
+
+## FAQ
+
+**What is a Workload Authorization Grant?** A profile of the RFC 7523 JWT bearer grant. An agent platform signs a short-lived JWT
+naming one agent, and the agent exchanges it at your token endpoint for an access token. No client secret and no per-agent client
+registration; an admin registers each issuer once.
+
+**How do I accept Claude Managed Agents grants on my MCP server's authorization server?** Register the customer's issuer URL
+(`https://identity.anthropic.com/issuers/iss_...`) as a registration, restrict resources and scopes, and mount the token endpoint.
+The quickstart above does exactly that, and the test suite includes a fixture built from the sample claims in Anthropic's guide.
+
+**How is this different from client credentials or token exchange (RFC 8693)?** Client credentials needs a pre-provisioned secret per
+client. WAG needs none: trust is anchored in the issuer registration and the signature, and the grant lives at most about 45 seconds.
+
+**Does it issue the access token for me?** No. You supply `issueAccessToken`, so you keep control of the token format, signing keys and
+lifetime. The library guarantees the audience you are told to use is the `resource` that passed the checks, and it never returns a refresh token.
+
+**Does it run on Cloudflare Workers, Bun or Deno?** Yes. The core uses Web `Request`/`Response`, Web Crypto and `fetch`. Node is only needed for the CLI and the Express adapter.
 
 ## Compatibility
 
