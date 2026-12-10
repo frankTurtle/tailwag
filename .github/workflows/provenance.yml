@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - run: npm ci && npm run build
       # Pack the built package into ONE file (the gate verifies one file).
-      - run: npm pack --pack-destination . && mv oauth-wag-*.tgz release.tgz
+      - run: npm pack --pack-destination . && mv tailwag-*.tgz release.tgz
       - uses: frankTurtle/rollcage/pieces/10-provenance-signing@b43f2d1ddfe1bf6ba12c9e2091fd92be389fe7ef # v0.9.1
         with:
           artifact: release.tgz
@@ -33,4 +33,4 @@ jobs:
         with:
           artifact: release.tgz
           mode: verify
-          signer-workflow: frankTurtle/oauth-wag/.github/workflows/provenance.yml
+          signer-workflow: frankTurtle/tailwag/.github/workflows/provenance.yml

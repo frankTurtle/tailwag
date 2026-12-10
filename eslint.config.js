@@ -4,7 +4,7 @@
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['.claude', 'dist', 'coverage', 'node_modules', 'examples/**/node_modules', '.oauth-wag'] },
+  { ignores: ['.claude', 'dist', 'coverage', 'node_modules', 'examples/**/node_modules', '.tailwag'] },
   ...tseslint.configs.recommended,
   {
     rules: {

@@ -9,7 +9,7 @@ import { createTestIssuer } from '../src/testing/index.js';
 const ctx = { resource: RESOURCE };
 
 describe('1. typ', () => {
-  it('passes with oauth-wag+jwt', async () => {
+  it('passes with tailwag+jwt', async () => {
     const h = await harness();
     await expect(h.verifier.verifyWag(await h.mint(), ctx)).resolves.toMatchObject({ resource: RESOURCE });
   });
@@ -22,7 +22,7 @@ describe('1. typ', () => {
     expect(await codeOf(h.verifier.verifyWag(await h.mint({ header: { typ: undefined } }), ctx))).toBe('WAG_TYP_INVALID');
   });
   it('accepts extra typs only when configured (issue #32)', async () => {
-    const h = await harness({ acceptedTyps: ['oauth-wag+jwt', 'JWT'] });
+    const h = await harness({ acceptedTyps: ['tailwag+jwt', 'JWT'] });
     await expect(h.verifier.verifyWag(await h.mint({ badTyp: true }), ctx)).resolves.toBeDefined();
   });
   it('rejects garbage input', async () => {

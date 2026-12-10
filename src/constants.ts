@@ -8,7 +8,7 @@ export const WAG_GRANT_PROFILE = 'urn:ietf:params:oauth:grant-profile:wag';
 /** Token type identifier registered by the draft. */
 export const WAG_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:wag';
 /** Required JOSE `typ` header value of a grant. */
-export const WAG_JWT_TYP = 'oauth-wag+jwt';
+export const WAG_JWT_TYP = 'tailwag+jwt';
 /** The draft revision this package implements. */
 export const WAG_DRAFT = 'draft-carleton-workload-authz-grant-02';
 

@@ -9,10 +9,10 @@ const src = (p: string): string => fileURLToPath(new URL(`./src/${p}`, import.me
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^oauth-wag\/testing$/, replacement: src('testing/index.ts') },
-      { find: /^oauth-wag\/hono$/, replacement: src('hono.ts') },
-      { find: /^oauth-wag\/express$/, replacement: src('express.ts') },
-      { find: /^oauth-wag$/, replacement: src('index.ts') },
+      { find: /^tailwag\/testing$/, replacement: src('testing/index.ts') },
+      { find: /^tailwag\/hono$/, replacement: src('hono.ts') },
+      { find: /^tailwag\/express$/, replacement: src('express.ts') },
+      { find: /^tailwag$/, replacement: src('index.ts') },
     ],
   },
   test: {

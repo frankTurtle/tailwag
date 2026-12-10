@@ -1,10 +1,10 @@
-# oauth-wag
+# tailwag
 
 **Accept Workload Authorization Grants (WAG) in your OAuth 2.0 authorization server.** A TypeScript library that verifies
 RFC 7523 JWT bearer assertions from AI agent platforms and workload identity providers, then issues audience-restricted
 access tokens for your MCP servers. Includes a local test issuer and a conformance checker for any authorization server.
 
-[![ci](https://github.com/frankTurtle/oauth-wag/actions/workflows/ci.yml/badge.svg)](https://github.com/frankTurtle/oauth-wag/actions/workflows/ci.yml)
+[![ci](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml/badge.svg)](https://github.com/frankTurtle/tailwag/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
 ![runtime: Node, Bun, Deno, Workers](https://img.shields.io/badge/runtime-Node%20%7C%20Bun%20%7C%20Deno%20%7C%20Workers-informational)
@@ -27,12 +27,12 @@ server. There is no client authentication and no per-agent client registration: 
 ## 30-second quickstart
 
 ```bash
-npm install oauth-wag
+npm install tailwag
 ```
 
 ```ts
-import { createWagVerifier, wagMetadata } from 'oauth-wag';
-import { wagTokenEndpoint } from 'oauth-wag/hono'; // or 'oauth-wag/express'
+import { createWagVerifier, wagMetadata } from 'tailwag';
+import { wagTokenEndpoint } from 'tailwag/hono'; // or 'tailwag/express'
 
 const verifier = createWagVerifier({
   issuer: 'https://auth.example.com', // your AS issuer: grants must name it in `aud`
@@ -61,21 +61,21 @@ A complete AS + MCP server lives in [`examples/hono-mcp`](examples/hono-mcp).
 
 ```bash
 npm run build
-npx oauth-wag issuer --port 4455                 # test issuer: ES256 key, openid-configuration + JWKS
+npx tailwag issuer --port 4455                 # test issuer: ES256 key, openid-configuration + JWKS
 npm run example                                  # AS + MCP server trusting the test issuer
-npx oauth-wag mint --aud http://localhost:8787 --scope tickets:read   # prints a grant
-npx oauth-wag mint --aud http://localhost:8787 --expired              # a deliberately broken one
-npx oauth-wag check http://localhost:8787/token --resource http://localhost:8787/mcp \
+npx tailwag mint --aud http://localhost:8787 --scope tickets:read   # prints a grant
+npx tailwag mint --aud http://localhost:8787 --expired              # a deliberately broken one
+npx tailwag check http://localhost:8787/token --resource http://localhost:8787/mcp \
   --scope tickets:read --forbidden-scope admin       # conformance report for an AS
 ```
 
 `mint` flags for broken grants: `--expired --bad-typ --hs256 --alg-none --nbf-future --long-lived --jwk-inject
 --jku-inject --unknown-kid --bad-signature`, plus `--jti <id>` (or `--replay`, a fixed jti) to submit the same
 grant twice. `check` works against any AS that has been told to trust the test issuer. For tests, use
-`createTestIssuer()` from `oauth-wag/testing`; it serves its own documents in-process through `issuer.fetch`.
+`createTestIssuer()` from `tailwag/testing`; it serves its own documents in-process through `issuer.fetch`.
 
 The local issuer is `http://localhost`, which the verifier refuses unless you set `insecureAllowLocalhostHttp: true`
-(development only). Its private key is written to `.oauth-wag/` (git-ignored).
+(development only). Its private key is written to `.tailwag/` (git-ignored).
 
 ## What each check prevents
 
@@ -83,7 +83,7 @@ Checks run in this order. Every one is required.
 
 | # | Check | What it prevents |
 |---|-------|------------------|
-| 1 | `typ` is `oauth-wag+jwt` (set is configurable) | Another JWT, such as an ID token or access token, being replayed as a grant |
+| 1 | `typ` is `tailwag+jwt` (set is configurable) | Another JWT, such as an ID token or access token, being replayed as a grant |
 | 2 | `iss` matches exactly one registration (and its tenant claim) | Unknown issuers, look-alike issuer strings, and one customer's grant resolving into another's registration |
 | 3 | Keys are fetched only after step 2, only from the registration; `jku`/`x5u`/`jwk`/`x5c` are ignored; refresh on TTL and once per rate limit on unknown `kid` | Attacker-supplied keys, SSRF through headers, and fetch storms |
 | 4 | Signature, with `alg` in the allowlist and equal to the key's `alg`; `none` and HMAC refused | Unsigned grants and public-key-as-HMAC-secret confusion |
@@ -102,12 +102,12 @@ which registrations exist. Access tokens are never accompanied by a `refresh_tok
 
 ## Conformance check in CI
 
-If you run an authorization server that should accept WAGs, the `oauth-wag check` suite tests it against every rule in the table
+If you run an authorization server that should accept WAGs, the `tailwag check` suite tests it against every rule in the table
 above (plus the attacks: `alg: none`, HS256 key confusion, `jwk`/`jku` header injection, replay and more). In GitHub Actions,
 start your server in the job and add:
 
 ```yaml
-- uses: frankTurtle/oauth-wag@v0.1.0   # pin a commit SHA in production
+- uses: frankTurtle/tailwag@v0.1.0   # pin a commit SHA in production
   with:
     token-endpoint: http://localhost:8787/token
     resource: http://localhost:8787/mcp
@@ -116,7 +116,7 @@ start your server in the job and add:
 ```
 
 The action starts the local test issuer on the runner; your server must trust it (development only, see `insecureAllowLocalhostHttp`).
-It runs the published `oauth-wag` package, so it works once that is on npm.
+It runs the published `tailwag` package, so it works once that is on npm.
 
 ## Replay store for several instances
 
@@ -136,7 +136,7 @@ createWagVerifier({ /* ... */ replayStore });
 
 ## Configuration notes
 
-- `acceptedTyps` (default `['oauth-wag+jwt']`): widened only on purpose. The type Claude Tag uses is an open question in
+- `acceptedTyps` (default `['tailwag+jwt']`): widened only on purpose. The type Claude Tag uses is an open question in
   [issue #32](https://github.com/pcarleton/draft-carleton-workload-authz-grant/issues/32).
 - `allowedAlgs` (default `['ES256']`), `clockSkewSeconds` (5), `maxLifetimeSeconds` (60), `requireResource` (true).
 - `acceptTokenEndpointAudience`: opt in to also accepting the token endpoint URL as `aud`.

@@ -10,7 +10,7 @@ import { BREAKAGES } from '../dist/testing.js';
 import { join } from 'node:path';
 
 const cli = new URL('../dist/cli.js', import.meta.url).pathname;
-const dir = mkdtempSync(join(tmpdir(), 'oauth-wag-e2e-'));
+const dir = mkdtempSync(join(tmpdir(), 'tailwag-e2e-'));
 const keyFile = join(dir, 'issuer.jwk.json');
 const ISSUER_PORT = 4455;
 const AS_PORT = 8787;
@@ -59,7 +59,7 @@ try {
 
   const check = run(['check', `${AS}/token`, '--resource', `${AS}/mcp`, '--scope', 'tickets:read', '--forbidden-scope', 'admin', '--forbidden-resource', 'https://elsewhere.example/mcp']);
   console.log(check.stdout);
-  expect('oauth-wag check reports all pass', check.status === 0);
+  expect('tailwag check reports all pass', check.status === 0);
 } finally {
   for (const c of children) c.kill();
   rmSync(dir, { recursive: true, force: true });

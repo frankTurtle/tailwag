@@ -9,14 +9,14 @@ import { runChecks } from './testing/check.js';
 import { BREAKAGES, createTestIssuer } from './testing/issuer.js';
 import type { MintOptions, TestIssuer } from './testing/issuer.js';
 
-const USAGE = `oauth-wag: local WAG test issuer and conformance tools
+const USAGE = `tailwag: local WAG test issuer and conformance tools
 
-  oauth-wag issuer [--port 4455] [--key-file .oauth-wag/issuer.jwk.json]
+  tailwag issuer [--port 4455] [--key-file .tailwag/issuer.jwk.json]
       Serve /.well-known/openid-configuration and /jwks.json for a generated ES256 key.
-  oauth-wag mint --aud <as-issuer> [--sub <agent>] [--scope "a b"] [--resource-free flags]
+  tailwag mint --aud <as-issuer> [--sub <agent>] [--scope "a b"] [--resource-free flags]
       Print a grant. Broken variants: ${Object.keys(BREAKAGES).map((f) => `--${f}`).join(' ')}
       Fixed jti for replay tests: --jti <id> (or --replay, which uses a fixed jti you can submit twice).
-  oauth-wag check <token-endpoint> --resource <url> [--aud <as-issuer>] [--scope s]
+  tailwag check <token-endpoint> --resource <url> [--aud <as-issuer>] [--scope s]
       [--forbidden-scope s] [--forbidden-resource url] [--json]
       Run the conformance suite against an AS that trusts the test issuer.
 
@@ -25,7 +25,7 @@ Common: --issuer <url> (default http://localhost:4455), --key-file <path>
 
 const COMMON = {
   issuer: { type: 'string', default: 'http://localhost:4455' },
-  'key-file': { type: 'string', default: '.oauth-wag/issuer.jwk.json' },
+  'key-file': { type: 'string', default: '.tailwag/issuer.jwk.json' },
   help: { type: 'boolean', short: 'h' },
 } as const;
 
@@ -35,7 +35,7 @@ async function loadIssuer(issuerUrl: string, keyFile: string, create: boolean): 
   try {
     privateJwk = JSON.parse(await readFile(path, 'utf8')) as JWK;
   } catch {
-    if (!create) throw new Error(`No key at ${path}. Start the issuer first: oauth-wag issuer`);
+    if (!create) throw new Error(`No key at ${path}. Start the issuer first: tailwag issuer`);
   }
   const issuer = await createTestIssuer({ issuer: issuerUrl, ...(privateJwk ? { privateJwk, kid: privateJwk.kid } : {}) });
   if (!privateJwk) {
@@ -66,7 +66,7 @@ async function main(argv: string[]): Promise<number> {
         'Register it in your AS (development only):',
         `  { id: 'local-test', issuer: '${issuer.issuer}' }  with insecureAllowLocalhostHttp: true`,
         '',
-        'Then: oauth-wag mint --aud <as-issuer> --scope "tickets:read"',
+        'Then: tailwag mint --aud <as-issuer> --scope "tickets:read"',
         '',
       ].join('\n'),
     );
@@ -101,7 +101,7 @@ async function main(argv: string[]): Promise<number> {
       aud: values.aud.length === 1 ? values.aud[0]! : values.aud,
       ...(values.sub ? { sub: values.sub } : {}),
       ...(values.scope ? { scope: values.scope } : {}),
-      ...(values.jti || values.replay ? { jti: values.jti ?? 'oauth-wag-replay-fixed-jti' } : {}),
+      ...(values.jti || values.replay ? { jti: values.jti ?? 'tailwag-replay-fixed-jti' } : {}),
       ...(values['agent-id'] ? { agentId: values['agent-id'] } : {}),
       ...(values.workspace ? { workspace: values.workspace } : {}),
       ...(values['aud-tenant'] ? { audTenant: values['aud-tenant'] } : {}),
@@ -127,7 +127,7 @@ async function main(argv: string[]): Promise<number> {
       },
     });
     const endpoint = positionals[0];
-    if (!endpoint || !values.resource) throw new Error('usage: oauth-wag check <token-endpoint> --resource <url>');
+    if (!endpoint || !values.resource) throw new Error('usage: tailwag check <token-endpoint> --resource <url>');
     const issuer = await loadIssuer(values.issuer, values['key-file'], false);
     const results = await runChecks({
       tokenEndpoint: endpoint,

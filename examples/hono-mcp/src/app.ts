@@ -3,9 +3,9 @@
 
 import { Hono } from 'hono';
 import { SignJWT, generateKeyPair, jwtVerify } from 'jose';
-import { createWagVerifier, wagMetadata } from 'oauth-wag';
-import type { WagVerifierConfig } from 'oauth-wag';
-import { wagTokenEndpoint } from 'oauth-wag/hono';
+import { createWagVerifier, wagMetadata } from 'tailwag';
+import type { WagVerifierConfig } from 'tailwag';
+import { wagTokenEndpoint } from 'tailwag/hono';
 
 export interface AppOptions {
   /** This server's public origin. It is both the AS issuer and the MCP server host. */
@@ -94,7 +94,7 @@ export async function createApp(opts: AppOptions): Promise<Hono> {
         return reply({
           protocolVersion: '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'oauth-wag-example', version: '0.0.0' },
+          serverInfo: { name: 'tailwag-example', version: '0.0.0' },
         });
       case 'ping':
         return reply({});

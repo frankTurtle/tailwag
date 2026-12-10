@@ -1,5 +1,5 @@
 name: 'WAG conformance check'
-description: 'Run the oauth-wag conformance suite against an OAuth authorization server that accepts Workload Authorization Grants (WAG, RFC 7523 JWT bearer).'
+description: 'Run the tailwag conformance suite against an OAuth authorization server that accepts Workload Authorization Grants (WAG, RFC 7523 JWT bearer).'
 author: 'Barret Nobel'
 branding:
   icon: shield
@@ -33,7 +33,7 @@ inputs:
     required: false
     default: 'http://localhost:4455'
   version:
-    description: 'oauth-wag version to run.'
+    description: 'tailwag version to run.'
     required: false
     default: 'latest'
 
@@ -56,7 +56,7 @@ runs:
         INPUT_ISSUER: ${{ inputs.issuer }}
       run: |
         set -euo pipefail
-        pkg="oauth-wag@${INPUT_VERSION}"
+        pkg="tailwag@${INPUT_VERSION}"
         key="$RUNNER_TEMP/wag-issuer.jwk.json"
         port="$(node -e 'console.log(new URL(process.argv[1]).port || 4455)' "$INPUT_ISSUER")"
         npx --yes "$pkg" issuer --issuer "$INPUT_ISSUER" --port "$port" --key-file "$key" > "$RUNNER_TEMP/wag-issuer.log" 2>&1 &
