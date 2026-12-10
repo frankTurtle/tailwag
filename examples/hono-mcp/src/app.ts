@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { Hono } from 'hono';
 import { SignJWT, generateKeyPair, jwtVerify } from 'jose';
 import { createWagVerifier, wagMetadata } from 'oauth-wag';

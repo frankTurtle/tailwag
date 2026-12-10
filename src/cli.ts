@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';

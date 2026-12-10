@@ -1,6 +1,6 @@
 name: 'WAG conformance check'
 description: 'Run the oauth-wag conformance suite against an OAuth authorization server that accepts Workload Authorization Grants (WAG, RFC 7523 JWT bearer).'
-author: 'oauth-wag contributors'
+author: 'Barret Nobel'
 branding:
   icon: shield
   color: blue

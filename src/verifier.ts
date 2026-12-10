@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { DEFAULTS, WAG_GRANT_TYPE } from './constants.js';
 import { WagError } from './errors.js';
 import type { WagErrorCode } from './errors.js';

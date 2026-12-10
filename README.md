@@ -176,4 +176,4 @@ Repository guardrails come from [Rollcage](https://github.com/frankTurtle/rollca
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 Barret Nobel. Source files carry SPDX identifiers. The one runtime dependency, `jose`, is MIT licensed; development-only tooling (for example `lightningcss`, MPL-2.0, pulled in by the test runner) is not distributed with the package.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 export { createWagVerifier } from './verifier.js';
 export { wagMetadata } from './metadata.js';
 export { MemoryReplayStore } from './replay.js';
