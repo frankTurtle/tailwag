@@ -1,5 +1,9 @@
 # tailwag
 
+## 0.1.1
+
+Documentation only: README badges. No code changes.
+
 ## 0.1.0
 
 Initial release. Implements `draft-carleton-workload-authz-grant-02` (individual draft; will change).
