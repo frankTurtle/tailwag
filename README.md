@@ -112,8 +112,20 @@ which registrations exist. Access tokens are never accompanied by a `refresh_tok
 
 ## Conformance check in CI
 
-If you run an authorization server that should accept WAGs, the `tailwag check` suite tests it against every rule in the table
-above (plus the attacks: `alg: none`, HS256 key confusion, `jwk`/`jku` header injection, replay and more). In GitHub Actions,
+If you run an authorization server that should accept WAGs, the `tailwag check` suite sends it a valid grant and a set of
+broken ones, and reports whether each is handled correctly. It does **not** test every rule in the table above:
+
+| Table rule | Covered by `tailwag check`? |
+|------------|-----------------------------|
+| 1, 2, 3, 4, 5, 6, 11 (`typ`, issuer, key source, signature and `alg`, `aud`, time claims, replay) | Always. This includes `alg: none`, HS256 key confusion, `jwk`/`jku` header injection, an unknown `kid`, a two-item `aud` array and a replayed `jti`. |
+| 7 (`resource`) | Only when you pass `--forbidden-resource <url>` (action input `forbidden-resource`), a resource the test customer must not get tokens for. |
+| 10 (scope) | Only when you pass `--forbidden-scope <scope>` (action input `forbidden-scope`). |
+| 8 (`aud_tenant`) and 9 (caller policy on `iss` + `sub`, workspace, `agent_id`) | Not covered. They depend on your registrations and policy, so test them with your own tests against `createWagVerifier`. |
+
+Also checked: a valid grant is accepted with `expires_in`, `Cache-Control: no-store` and no `refresh_token`. Key refresh timing (the rate limit
+and TTL in rule 3) is not tested over HTTP either.
+
+In GitHub Actions,
 start your server in the job and add:
 
 ```yaml
@@ -123,6 +135,7 @@ start your server in the job and add:
     resource: http://localhost:8787/mcp
     scope: tickets:read
     forbidden-scope: admin
+    forbidden-resource: http://localhost:8787/other-mcp   # optional: covers rule 7
 ```
 
 The action starts the local test issuer on the runner; your server must trust it (development only, see `insecureAllowLocalhostHttp`).
