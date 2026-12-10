@@ -3,5 +3,6 @@ updates:
   # Keeps the commit SHAs in .github/workflows current, including the rollcage pins.
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly

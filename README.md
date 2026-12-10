@@ -116,7 +116,7 @@ start your server in the job and add:
 ```
 
 The action starts the local test issuer on the runner; your server must trust it (development only, see `insecureAllowLocalhostHttp`).
-It runs the published `tailwag` package, so it works once that is on npm.
+It builds the checker from the ref you pin, so it does not depend on npm.
 
 ## Replay store for several instances
 
