@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { CompactSign, SignJWT, base64url, exportJWK, generateKeyPair, importJWK } from 'jose';
 import type { JWK, JSONWebKeySet } from 'jose';
 import { WAG_JWT_TYP } from '../constants.js';

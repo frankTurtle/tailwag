@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 // Real-process end to end: test issuer + example AS/MCP server + mint + check, using the built CLI.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';

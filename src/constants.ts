@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 /** JWT bearer grant type (RFC 7523). */
 export const WAG_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
 /** Authorization grant profile identifier advertised in AS metadata. */

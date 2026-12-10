@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import type { WagVerifier } from './types.js';
 
 /** Minimal structural type so this adapter needs no import of `hono`. */

@@ -34,6 +34,7 @@
     "url": "https://github.com/frankTurtle/oauth-wag/issues"
   },
   "license": "MIT",
+  "author": "Barret Nobel (https://github.com/frankTurtle)",
   "type": "module",
   "engines": {
     "node": ">=20"

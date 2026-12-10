@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import express from 'express';
 import { Hono } from 'hono';
 import type { AddressInfo } from 'node:net';

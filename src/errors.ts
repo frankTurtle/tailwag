@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 /**
  * Typed internal error codes. These are for logging and metrics. They are never sent to the
  * caller: the HTTP response only carries the generic OAuth error and a description of who must act.
