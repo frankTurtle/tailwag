@@ -1,0 +1,74 @@
+name: 'WAG conformance check'
+description: 'Run the oauth-wag conformance suite against an OAuth authorization server that accepts Workload Authorization Grants (WAG, RFC 7523 JWT bearer).'
+author: 'oauth-wag contributors'
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  token-endpoint:
+    description: 'Token endpoint of the authorization server under test.'
+    required: true
+  resource:
+    description: 'RFC 8707 resource (MCP server URL) the server accepts for the test issuer.'
+    required: true
+  audience:
+    description: 'AS issuer identifier used as aud. Defaults to the token endpoint origin.'
+    required: false
+    default: ''
+  scope:
+    description: 'Scope to request in the happy path.'
+    required: false
+    default: ''
+  forbidden-scope:
+    description: 'A scope the server must refuse (enables the invalid_scope check).'
+    required: false
+    default: ''
+  forbidden-resource:
+    description: 'A resource the server must refuse (enables the invalid_target check).'
+    required: false
+    default: ''
+  issuer:
+    description: 'Local test issuer URL. The action starts it on this runner; the server under test must be configured to trust it (insecureAllowLocalhostHttp for http://localhost).'
+    required: false
+    default: 'http://localhost:4455'
+  version:
+    description: 'oauth-wag version to run.'
+    required: false
+    default: 'latest'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version: 22
+    - name: Start the test issuer and run conformance checks
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_ENDPOINT: ${{ inputs.token-endpoint }}
+        INPUT_RESOURCE: ${{ inputs.resource }}
+        INPUT_AUD: ${{ inputs.audience }}
+        INPUT_SCOPE: ${{ inputs.scope }}
+        INPUT_FORBIDDEN_SCOPE: ${{ inputs.forbidden-scope }}
+        INPUT_FORBIDDEN_RESOURCE: ${{ inputs.forbidden-resource }}
+        INPUT_ISSUER: ${{ inputs.issuer }}
+      run: |
+        set -euo pipefail
+        pkg="oauth-wag@${INPUT_VERSION}"
+        key="$RUNNER_TEMP/wag-issuer.jwk.json"
+        port="$(node -e 'console.log(new URL(process.argv[1]).port || 4455)' "$INPUT_ISSUER")"
+        npx --yes "$pkg" issuer --issuer "$INPUT_ISSUER" --port "$port" --key-file "$key" > "$RUNNER_TEMP/wag-issuer.log" 2>&1 &
+        issuer_pid=$!
+        trap 'kill "$issuer_pid" 2>/dev/null || true' EXIT
+        for _ in $(seq 1 60); do
+          curl -fsS "$INPUT_ISSUER/.well-known/openid-configuration" >/dev/null 2>&1 && break
+          sleep 1
+        done
+        args=("$INPUT_ENDPOINT" --resource "$INPUT_RESOURCE" --issuer "$INPUT_ISSUER" --key-file "$key")
+        [ -n "$INPUT_AUD" ] && args+=(--aud "$INPUT_AUD")
+        [ -n "$INPUT_SCOPE" ] && args+=(--scope "$INPUT_SCOPE")
+        [ -n "$INPUT_FORBIDDEN_SCOPE" ] && args+=(--forbidden-scope "$INPUT_FORBIDDEN_SCOPE")
+        [ -n "$INPUT_FORBIDDEN_RESOURCE" ] && args+=(--forbidden-resource "$INPUT_FORBIDDEN_RESOURCE")
+        npx --yes "$pkg" check "${args[@]}"
