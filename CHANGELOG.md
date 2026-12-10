@@ -10,3 +10,5 @@ Initial release. Implements `draft-carleton-workload-authz-grant-02` (individual
 - Adapters: `oauth-wag/hono`, `oauth-wag/express`.
 - `oauth-wag/testing` (`createTestIssuer`, `runChecks`) and the `oauth-wag` CLI (`issuer`, `mint`, `check`).
 - `examples/hono-mcp`.
+- GitHub Action (`action.yml`) that runs the conformance check against a token endpoint.
+- Open-source readiness: MIT licence with SPDX headers, contributing guide, issue templates, discovery-friendly README and package metadata.

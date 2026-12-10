@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { compactVerify, decodeJwt, decodeProtectedHeader, importJWK } from 'jose';
 import type { JWTPayload } from 'jose';
 import { DEFAULTS, WAG_JWT_TYP } from './constants.js';

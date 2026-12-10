@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a change or an option
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed change
+  - type: dropdown
+    id: draft
+    attributes:
+      label: Does it relate to the WAG draft?
+      options:
+        - Yes, it follows the draft or a deployed platform (please link it)
+        - No, it is library ergonomics

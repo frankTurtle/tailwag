@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 

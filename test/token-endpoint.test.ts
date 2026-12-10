@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it, vi } from 'vitest';
 import { createWagVerifier, wagMetadata } from '../src/index.js';
 import { WAG_DRAFT, WAG_GRANT_PROFILE, WAG_GRANT_TYPE, WAG_JWT_TYP, WAG_TOKEN_TYPE } from '../src/index.js';

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../examples/hono-mcp/src/app.js';
 import { WAG_GRANT_TYPE } from '../src/index.js';

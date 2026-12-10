@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { WAG_GRANT_TYPE } from '../constants.js';
 import { createTestIssuer } from './issuer.js';
 import type { MintOptions, TestIssuer } from './issuer.js';

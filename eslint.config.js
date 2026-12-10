@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Barret Nobel
+// SPDX-License-Identifier: MIT
+
 import { describe, expect, it, vi } from 'vitest';
 import { createWagVerifier, MemoryReplayStore } from '../src/index.js';
 import { AS, RESOURCE, codeOf, harness } from './helpers.js';

@@ -1,0 +1,30 @@
+name: Bug report
+description: Something is rejected, accepted or reported incorrectly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go through [private vulnerability reporting](https://github.com/frankTurtle/oauth-wag/security/advisories/new), not here.
+  - type: input
+    id: version
+    attributes:
+      label: oauth-wag version
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime (Node, Bun, Deno, Workers) and version
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the HTTP status, the OAuth error and `error_description`. Remove tokens and real issuer URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: A failing test using `createTestIssuer()` from `oauth-wag/testing` is ideal.
