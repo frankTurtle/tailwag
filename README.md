@@ -117,7 +117,7 @@ above (plus the attacks: `alg: none`, HS256 key confusion, `jwk`/`jku` header in
 start your server in the job and add:
 
 ```yaml
-- uses: frankTurtle/tailwag@v0.1.0   # pin a commit SHA in production
+- uses: frankTurtle/tailwag@v0.1.1   # pin a commit SHA in production
   with:
     token-endpoint: http://localhost:8787/token
     resource: http://localhost:8787/mcp
