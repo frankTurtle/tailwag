@@ -3,3 +3,6 @@ dist
 coverage
 .oauth-wag
 *.tsbuildinfo
+
+# Rollcage agent-policy hook audit log (export it, do not commit it)
+.claude/audit/
