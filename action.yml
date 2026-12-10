@@ -32,10 +32,6 @@ inputs:
     description: 'Local test issuer URL. The action starts it on this runner; the server under test must be configured to trust it (insecureAllowLocalhostHttp for http://localhost).'
     required: false
     default: 'http://localhost:4455'
-  version:
-    description: 'tailwag version to run.'
-    required: false
-    default: 'latest'
 
 runs:
   using: composite
@@ -43,10 +39,16 @@ runs:
     - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
       with:
         node-version: 22
+    # Build the CLI from this action's own ref. Nothing is fetched from npm under the package name.
+    - name: Build the conformance CLI
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build
     - name: Start the test issuer and run conformance checks
       shell: bash
       env:
-        INPUT_VERSION: ${{ inputs.version }}
         INPUT_ENDPOINT: ${{ inputs.token-endpoint }}
         INPUT_RESOURCE: ${{ inputs.resource }}
         INPUT_AUD: ${{ inputs.audience }}
@@ -56,10 +58,10 @@ runs:
         INPUT_ISSUER: ${{ inputs.issuer }}
       run: |
         set -euo pipefail
-        pkg="tailwag@${INPUT_VERSION}"
+        cli="$GITHUB_ACTION_PATH/dist/cli.js"
         key="$RUNNER_TEMP/wag-issuer.jwk.json"
         port="$(node -e 'console.log(new URL(process.argv[1]).port || 4455)' "$INPUT_ISSUER")"
-        npx --yes "$pkg" issuer --issuer "$INPUT_ISSUER" --port "$port" --key-file "$key" > "$RUNNER_TEMP/wag-issuer.log" 2>&1 &
+        node "$cli" issuer --issuer "$INPUT_ISSUER" --port "$port" --key-file "$key" > "$RUNNER_TEMP/wag-issuer.log" 2>&1 &
         issuer_pid=$!
         trap 'kill "$issuer_pid" 2>/dev/null || true' EXIT
         for _ in $(seq 1 60); do
@@ -71,4 +73,4 @@ runs:
         [ -n "$INPUT_SCOPE" ] && args+=(--scope "$INPUT_SCOPE")
         [ -n "$INPUT_FORBIDDEN_SCOPE" ] && args+=(--forbidden-scope "$INPUT_FORBIDDEN_SCOPE")
         [ -n "$INPUT_FORBIDDEN_RESOURCE" ] && args+=(--forbidden-resource "$INPUT_FORBIDDEN_RESOURCE")
-        npx --yes "$pkg" check "${args[@]}"
+        node "$cli" check "${args[@]}"
