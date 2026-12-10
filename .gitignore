@@ -1,7 +1,7 @@
 node_modules
 dist
 coverage
-.oauth-wag
+.tailwag
 *.tsbuildinfo
 
 # Rollcage agent-policy hook audit log (export it, do not commit it)

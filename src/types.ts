@@ -129,7 +129,7 @@ export interface WagVerifierConfig {
     agent: WagAgent;
     registration: WagRegistration;
   }) => MaybePromise<boolean>;
-  /** Accepted `typ` header values. Default `['oauth-wag+jwt']`. Widen only for known platform behaviour. */
+  /** Accepted `typ` header values. Default `['tailwag+jwt']`. Widen only for known platform behaviour. */
   acceptedTyps?: string[];
   /** Signature algorithm allowlist. Default `['ES256']`. `none` and HMAC are refused at construction. */
   allowedAlgs?: string[];
