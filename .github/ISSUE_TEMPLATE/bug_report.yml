@@ -5,11 +5,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        Security problems go through [private vulnerability reporting](https://github.com/frankTurtle/oauth-wag/security/advisories/new), not here.
+        Security problems go through [private vulnerability reporting](https://github.com/frankTurtle/tailwag/security/advisories/new), not here.
   - type: input
     id: version
     attributes:
-      label: oauth-wag version
+      label: tailwag version
     validations:
       required: true
   - type: input
@@ -27,4 +27,4 @@ body:
     id: repro
     attributes:
       label: Reproduction
-      description: A failing test using `createTestIssuer()` from `oauth-wag/testing` is ideal.
+      description: A failing test using `createTestIssuer()` from `tailwag/testing` is ideal.

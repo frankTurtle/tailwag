@@ -1,4 +1,4 @@
-# Contributing to oauth-wag
+# Contributing to tailwag
 
 Thanks for helping. This is a small security-sensitive library, so changes are reviewed carefully.
 

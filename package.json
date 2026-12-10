@@ -1,5 +1,5 @@
 {
-  "name": "oauth-wag",
+  "name": "tailwag",
   "version": "0.1.0",
   "description": "OAuth 2.0 authorization server toolkit for Workload Authorization Grants (WAG, RFC 7523 JWT bearer): verify AI agent and workload identity tokens, issue MCP access tokens. TypeScript, runtime-agnostic, with a local test issuer and conformance CLI.",
   "keywords": [
@@ -25,13 +25,13 @@
     "express",
     "conformance"
   ],
-  "homepage": "https://github.com/frankTurtle/oauth-wag#readme",
+  "homepage": "https://github.com/frankTurtle/tailwag#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/frankTurtle/oauth-wag.git"
+    "url": "git+https://github.com/frankTurtle/tailwag.git"
   },
   "bugs": {
-    "url": "https://github.com/frankTurtle/oauth-wag/issues"
+    "url": "https://github.com/frankTurtle/tailwag/issues"
   },
   "license": "MIT",
   "author": "Barret Nobel (https://github.com/frankTurtle)",
@@ -44,7 +44,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "oauth-wag": "./dist/cli.js"
+    "tailwag": "./dist/cli.js"
   },
   "exports": {
     ".": {

@@ -15,10 +15,10 @@
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
-      "oauth-wag": ["./src/index.ts"],
-      "oauth-wag/hono": ["./src/hono.ts"],
-      "oauth-wag/express": ["./src/express.ts"],
-      "oauth-wag/testing": ["./src/testing/index.ts"]
+      "tailwag": ["./src/index.ts"],
+      "tailwag/hono": ["./src/hono.ts"],
+      "tailwag/express": ["./src/express.ts"],
+      "tailwag/testing": ["./src/testing/index.ts"]
     }
   },
   "include": ["src", "test", "examples", "tsup.config.ts", "vitest.config.ts"]

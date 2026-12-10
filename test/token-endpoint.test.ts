@@ -252,7 +252,7 @@ describe('metadata helper and constants', () => {
     expect(WAG_GRANT_TYPE).toBe('urn:ietf:params:oauth:grant-type:jwt-bearer');
     expect(WAG_GRANT_PROFILE).toBe('urn:ietf:params:oauth:grant-profile:wag');
     expect(WAG_TOKEN_TYPE).toBe('urn:ietf:params:oauth:token-type:wag');
-    expect(WAG_JWT_TYP).toBe('oauth-wag+jwt');
+    expect(WAG_JWT_TYP).toBe('tailwag+jwt');
     expect(WAG_DRAFT).toBe('draft-carleton-workload-authz-grant-02');
   });
 });
