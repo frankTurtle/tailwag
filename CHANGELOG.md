@@ -1,5 +1,9 @@
 # tailwag
 
+## 0.1.3
+
+Shortens the GitHub Action description to meet the Marketplace limit of 125 characters, and pins the README action example to this version. No library changes.
+
 ## 0.1.2
 
 Documentation only: README conformance coverage table and Azure Pipelines badge. CI now also runs on Azure Pipelines (`azure-pipelines.yml`). No code changes.

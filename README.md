@@ -130,7 +130,7 @@ In GitHub Actions,
 start your server in the job and add:
 
 ```yaml
-- uses: frankTurtle/tailwag@v0.1.1   # pin a commit SHA in production
+- uses: frankTurtle/tailwag@v0.1.3   # pin a commit SHA in production
   with:
     token-endpoint: http://localhost:8787/token
     resource: http://localhost:8787/mcp

@@ -1,5 +1,5 @@
 name: 'WAG conformance check'
-description: 'Run the tailwag conformance suite against an OAuth authorization server that accepts Workload Authorization Grants (WAG, RFC 7523 JWT bearer).'
+description: 'Run the tailwag conformance suite against an OAuth server that accepts Workload Authorization Grants (WAG, RFC 7523).'
 author: 'Barret Nobel'
 branding:
   icon: shield
