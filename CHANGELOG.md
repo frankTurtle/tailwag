@@ -1,5 +1,14 @@
 # tailwag
 
+## 0.1.4
+
+Fixes the grant `typ`. Versions 0.1.0 to 0.1.3 expected `tailwag+jwt`, but the draft and Claude Managed Agents use `oauth-wag+jwt`, so real grants were refused with `invalid_grant` under the default config.
+
+- `WAG_JWT_TYP` is now `oauth-wag+jwt`. The verifier accepts it by default, and the test issuer, `tailwag mint` and `tailwag check` send it.
+- `typ` is compared as a media type (RFC 7515 section 4.1.9): case-insensitive, with an optional `application/` prefix.
+- `tailwag+jwt` is still accepted by default, so grants minted by 0.1.0 to 0.1.3 keep working. It is deprecated (`WAG_JWT_TYP_LEGACY`) and leaves the defaults in 0.2.0. Set `acceptedTyps: ['oauth-wag+jwt']` to refuse it now.
+- If you set `acceptedTyps: ['oauth-wag+jwt']` as a workaround, you can remove it.
+
 ## 0.1.3
 
 Shortens the GitHub Action description to meet the Marketplace limit of 125 characters, and pins the README action example to this version. No library changes.

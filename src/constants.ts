@@ -7,8 +7,14 @@ export const WAG_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer';
 export const WAG_GRANT_PROFILE = 'urn:ietf:params:oauth:grant-profile:wag';
 /** Token type identifier registered by the draft. */
 export const WAG_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:wag';
-/** Required JOSE `typ` header value of a grant. */
-export const WAG_JWT_TYP = 'tailwag+jwt';
+/** Required JOSE `typ` header value of a grant (draft section 4.1). */
+export const WAG_JWT_TYP = 'oauth-wag+jwt';
+/**
+ * The value tailwag 0.1.0 to 0.1.3 used by mistake. Still accepted by default so that grants minted
+ * by those versions keep working.
+ * @deprecated Will be removed from the defaults in 0.2.0.
+ */
+export const WAG_JWT_TYP_LEGACY = 'tailwag+jwt';
 /** The draft revision this package implements. */
 export const WAG_DRAFT = 'draft-carleton-workload-authz-grant-02';
 

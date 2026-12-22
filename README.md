@@ -94,7 +94,7 @@ Checks run in this order. Every one is required.
 
 | # | Check | What it prevents |
 |---|-------|------------------|
-| 1 | `typ` is `tailwag+jwt` (set is configurable) | Another JWT, such as an ID token or access token, being replayed as a grant |
+| 1 | `typ` is `oauth-wag+jwt` (set is configurable) | Another JWT, such as an ID token or access token, being replayed as a grant |
 | 2 | `iss` matches exactly one registration (and its tenant claim) | Unknown issuers, look-alike issuer strings, and one customer's grant resolving into another's registration |
 | 3 | Keys are fetched only after step 2, only from the registration; `jku`/`x5u`/`jwk`/`x5c` are ignored; refresh on TTL and once per rate limit on unknown `kid` | Attacker-supplied keys, SSRF through headers, and fetch storms |
 | 4 | Signature, with `alg` in the allowlist and equal to the key's `alg`; `none` and HMAC refused | Unsigned grants and public-key-as-HMAC-secret confusion |
@@ -130,7 +130,7 @@ In GitHub Actions,
 start your server in the job and add:
 
 ```yaml
-- uses: frankTurtle/tailwag@v0.1.3   # pin a commit SHA in production
+- uses: frankTurtle/tailwag@v0.1.4   # pin a commit SHA in production
   with:
     token-endpoint: http://localhost:8787/token
     resource: http://localhost:8787/mcp
@@ -160,8 +160,12 @@ createWagVerifier({ /* ... */ replayStore });
 
 ## Configuration notes
 
-- `acceptedTyps` (default `['tailwag+jwt']`): widened only on purpose. The type Claude Tag uses is an open question in
-  [issue #32](https://github.com/pcarleton/draft-carleton-workload-authz-grant/issues/32).
+- `acceptedTyps` (default `['oauth-wag+jwt', 'tailwag+jwt']`): widened only on purpose. Values are compared as media
+  types ([RFC 7515 section 4.1.9](https://www.rfc-editor.org/rfc/rfc7515#section-4.1.9)), so case and an
+  `application/` prefix do not matter. `tailwag+jwt` is what tailwag 0.1.0 to 0.1.3 sent by mistake; it is deprecated
+  and leaves the defaults in 0.2.0. Set `['oauth-wag+jwt']` to refuse it now. Claude Tag tokens use a different format
+  and are not grants (see
+  [Anthropic's guide](https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants)).
 - `allowedAlgs` (default `['ES256']`), `clockSkewSeconds` (5), `maxLifetimeSeconds` (60), `requireResource` (true).
 - `acceptTokenEndpointAudience`: opt in to also accepting the token endpoint URL as `aud`.
 - `useScopeClaim`: treat the grant's `scope` claim as an extra ceiling (default off).

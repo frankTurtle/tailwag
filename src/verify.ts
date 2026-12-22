@@ -3,7 +3,7 @@
 
 import { compactVerify, decodeJwt, decodeProtectedHeader, importJWK } from 'jose';
 import type { JWTPayload } from 'jose';
-import { DEFAULTS, WAG_JWT_TYP } from './constants.js';
+import { DEFAULTS, WAG_JWT_TYP, WAG_JWT_TYP_LEGACY } from './constants.js';
 import { WagError } from './errors.js';
 import type { WagErrorCode, WagErrorContext } from './errors.js';
 import { isAllowedUrl, KeyResolver } from './keys.js';
@@ -32,6 +32,12 @@ export interface ResolvedConfig {
   now: () => number;
 }
 
+/** Media type comparison form of a `typ` value (RFC 7515 section 4.1.9): case-insensitive, `application/` implied. */
+function normalizeTyp(typ: string): string {
+  const lower = typ.toLowerCase();
+  return lower.includes('/') ? lower : `application/${lower}`;
+}
+
 export function resolveConfig(config: WagVerifierConfig): ResolvedConfig {
   const local = config.insecureAllowLocalhostHttp === true;
   if (!isAllowedUrl(config.issuer, local)) throw new TypeError('issuer must be an https URL without query or fragment');
@@ -40,7 +46,7 @@ export function resolveConfig(config: WagVerifierConfig): ResolvedConfig {
   if (algs.length === 0 || algs.some((a) => FORBIDDEN_ALG.test(a))) {
     throw new TypeError('allowedAlgs must be non-empty asymmetric algorithms (no none, no HMAC)');
   }
-  const typs = config.acceptedTyps ?? [WAG_JWT_TYP];
+  const typs = (config.acceptedTyps ?? [WAG_JWT_TYP, WAG_JWT_TYP_LEGACY]).map(normalizeTyp);
   if (typs.length === 0) throw new TypeError('acceptedTyps must not be empty');
   const skew = config.clockSkewSeconds ?? DEFAULTS.clockSkewSeconds;
   const maxLifetime = config.maxLifetimeSeconds ?? DEFAULTS.maxLifetimeSeconds;
@@ -131,7 +137,7 @@ export function createVerifyFn(config: WagVerifierConfig, rc: ResolvedConfig) {
     }
 
     // 1. typ
-    if (typeof header.typ !== 'string' || !rc.typs.includes(header.typ)) {
+    if (typeof header.typ !== 'string' || !rc.typs.includes(normalizeTyp(header.typ))) {
       return fail('WAG_TYP_INVALID', `typ ${String(header.typ)}`);
     }
     const iss = unverified.iss;

@@ -11,6 +11,7 @@ export {
   WAG_GRANT_PROFILE,
   WAG_TOKEN_TYPE,
   WAG_JWT_TYP,
+  WAG_JWT_TYP_LEGACY,
   WAG_DRAFT,
 } from './constants.js';
 export type * from './types.js';

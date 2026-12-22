@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Barret Nobel
 // SPDX-License-Identifier: MIT
 
+import { decodeProtectedHeader } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 import { createWagVerifier, MemoryReplayStore } from '../src/index.js';
 import { AS, RESOURCE, codeOf, harness } from './helpers.js';
@@ -9,9 +10,30 @@ import { createTestIssuer } from '../src/testing/index.js';
 const ctx = { resource: RESOURCE };
 
 describe('1. typ', () => {
-  it('passes with tailwag+jwt', async () => {
+  // The header documented for Claude Managed Agents, written out so that a wrong constant cannot hide it:
+  // https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants
+  it('passes with the header Anthropic documents, under the default config', async () => {
     const h = await harness();
-    await expect(h.verifier.verifyWag(await h.mint(), ctx)).resolves.toMatchObject({ resource: RESOURCE });
+    const grant = await h.mint();
+    expect(decodeProtectedHeader(grant)).toEqual({ alg: 'ES256', typ: 'oauth-wag+jwt', kid: expect.any(String) });
+    await expect(h.verifier.verifyWag(grant, ctx)).resolves.toMatchObject({ resource: RESOURCE });
+  });
+  it('compares typ as a media type (RFC 7515 section 4.1.9)', async () => {
+    const h = await harness();
+    for (const typ of ['OAuth-WAG+JWT', 'application/oauth-wag+jwt', 'Application/OAuth-Wag+Jwt']) {
+      await expect(h.verifier.verifyWag(await h.mint({ header: { typ } }), ctx)).resolves.toBeDefined();
+    }
+    for (const typ of ['text/oauth-wag+jwt', 'oauth-wag', 'application/jwt']) {
+      expect(await codeOf(h.verifier.verifyWag(await h.mint({ header: { typ } }), ctx))).toBe('WAG_TYP_INVALID');
+    }
+  });
+  it('still accepts the tailwag+jwt typ of 0.1.0 to 0.1.3 by default, and not when acceptedTyps leaves it out', async () => {
+    const h = await harness();
+    await expect(h.verifier.verifyWag(await h.mint({ header: { typ: 'tailwag+jwt' } }), ctx)).resolves.toBeDefined();
+    const strict = await harness({ acceptedTyps: ['oauth-wag+jwt'] });
+    expect(await codeOf(strict.verifier.verifyWag(await strict.mint({ header: { typ: 'tailwag+jwt' } }), ctx))).toBe(
+      'WAG_TYP_INVALID',
+    );
   });
   it('fails with the wrong typ', async () => {
     const h = await harness();
@@ -22,7 +44,7 @@ describe('1. typ', () => {
     expect(await codeOf(h.verifier.verifyWag(await h.mint({ header: { typ: undefined } }), ctx))).toBe('WAG_TYP_INVALID');
   });
   it('accepts extra typs only when configured (issue #32)', async () => {
-    const h = await harness({ acceptedTyps: ['tailwag+jwt', 'JWT'] });
+    const h = await harness({ acceptedTyps: ['oauth-wag+jwt', 'JWT'] });
     await expect(h.verifier.verifyWag(await h.mint({ badTyp: true }), ctx)).resolves.toBeDefined();
   });
   it('rejects garbage input', async () => {

@@ -129,7 +129,10 @@ export interface WagVerifierConfig {
     agent: WagAgent;
     registration: WagRegistration;
   }) => MaybePromise<boolean>;
-  /** Accepted `typ` header values. Default `['tailwag+jwt']`. Widen only for known platform behaviour. */
+  /**
+   * Accepted `typ` header values, compared as media types (RFC 7515 section 4.1.9). Default
+   * `['oauth-wag+jwt', 'tailwag+jwt']`; the second is deprecated. Widen only for known platform behaviour.
+   */
   acceptedTyps?: string[];
   /** Signature algorithm allowlist. Default `['ES256']`. `none` and HMAC are refused at construction. */
   allowedAlgs?: string[];
